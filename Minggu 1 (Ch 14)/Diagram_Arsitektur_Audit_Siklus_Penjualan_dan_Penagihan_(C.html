@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Arsitektur Audit Siklus Penjualan &amp; Penagihan — Bab 14 Arens et al.</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Auditor Color Legend / Data series */
+      --data-1: #0f62fe;         /* Biru: Alur Dokumen, Kelas Transaksi & TOC */
+      --data-2: #6929c4;         /* Ungu: Pengendalian Internal Kunci & Otorisasi */
+      --data-3: #005d5d;         /* Teal: Pengujian Substantif Transaksi (STOT) */
+      --data-4: #9f1853;         /* Magenta: Dampak Saldo Akun & TDB */
+      --data-context: #8d8d8d;   /* Abu-abu: Konteks & Garis Dasar */
+
+      /* Semantic tokens */
+      --positive: #198038;
+      --warning: #785008;
+      --focus: #0f62fe;
+
+      /* Semantic surface tints for controlled diagram badges */
+      --tint-blue: #edf5ff;
+      --tint-purple: #f6f2ff;
+      --tint-teal: #e6f4f4;
+      --tint-magenta: #fff0f7;
+      --tint-green: #defbe6;
+      --tint-red: #fff1f1;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 1px solid var(--outline);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-left: 3px solid var(--primary);
+
+      /* Type scale (Narrative guardrails adjusted for Carbon technical legibility) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography & Labels */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+    }
+    .display-title strong {
+      font-weight: 600;
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .section-heading strong {
+      font-weight: 600;
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: 0;
+    }
+
+    .prose {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header / Masthead */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .nav-anchor {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      text-decoration: none;
+      padding: var(--space-xs) 0;
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out);
+      cursor: pointer;
+      background: transparent;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+    .nav-anchor:hover {
+      border-bottom-color: var(--primary);
+    }
+
+    /* KPI / Summary Tiles (Carbon Flat Gray Layers) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .kpi-helper {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Auditor Color Legend Strip */
+    .legend-bar {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--indicator-left);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md) var(--space-lg);
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-blue { background: var(--data-1); }
+    .swatch-purple { background: var(--data-2); }
+    .swatch-teal { background: var(--data-3); }
+    .swatch-magenta { background: var(--data-4); }
+    .swatch-red { background: var(--error); }
+    .swatch-green { background: var(--positive); }
+
+    /* Section Structure */
+    .arch-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Buttons (Carbon Square Style) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-filter {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-bottom: 2px solid transparent;
+    }
+    .btn-filter:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-filter.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Tags (Only element using --rounded-full per Carbon) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-mono {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-purple {
+      background: var(--tint-purple);
+      color: var(--data-2);
+    }
+    .tag-teal {
+      background: var(--tint-teal);
+      color: var(--data-3);
+    }
+    .tag-magenta {
+      background: var(--tint-magenta);
+      color: var(--data-4);
+    }
+    .tag-green {
+      background: var(--tint-green);
+      color: var(--positive);
+    }
+    .tag-red {
+      background: var(--tint-red);
+      color: var(--error);
+    }
+
+    /* Split Architecture Layout (8 + 4 Asymmetric Grid) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .layer-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0;
+    }
+    .layer-box-nested {
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    /* Section 1: Transaction Classes & T-Accounts Interactive Diagram */
+    .tx-arch-canvas {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .tx-diagram-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: stretch;
+    }
+    .tx-col {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .tx-node {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--data-1);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .tx-node:hover {
+      background: var(--tint-blue);
+    }
+    .tx-node.is-selected {
+      background: var(--primary-container);
+      border-left-color: var(--primary);
+      box-shadow: inset 0 -2px 0 var(--primary);
+    }
+    .tx-node.is-dimmed {
+      opacity: 0.45;
+    }
+    .tx-node-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .tx-node-sub {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .acct-node {
+      background: var(--background);
+      border: var(--rule);
+      border-right: 3px solid var(--data-4);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .acct-node.is-highlighted {
+      background: var(--tint-magenta);
+      border-color: var(--data-4);
+    }
+    .acct-node.is-dimmed {
+      opacity: 0.4;
+    }
+    .acct-t-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--on-surface);
+      margin-top: var(--space-xs);
+      padding-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      gap: var(--space-sm);
+    }
+    .acct-dr {
+      border-right: 1px solid var(--outline-variant);
+      padding-right: var(--space-xs);
+      color: var(--data-1);
+    }
+    .acct-cr {
+      padding-left: var(--space-xs);
+      color: var(--data-3);
+    }
+
+    .tx-svg-bridge {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      display: block;
+    }
+
+    /* Inspector Panel */
+    .inspector-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .inspector-block {
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kv-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kv-list li {
+      border-top: var(--rule);
+      padding-top: var(--space-xs);
+      font-size: 0.9rem;
+    }
+    .kv-list li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Section 2: 8 Business Functions Pipeline */
+    .pipeline-wrap {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .pipeline-group-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--rule-strong);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    .pipeline-sales-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      position: relative;
+    }
+    .pipeline-secondary-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .fn-card {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      min-height: 44px;
+      position: relative;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .fn-card:hover {
+      background: var(--tint-blue);
+    }
+    .fn-card.is-selected {
+      background: var(--primary-container);
+      box-shadow: inset 0 -3px 0 var(--primary);
+    }
+    .fn-card.is-filtered-out {
+      opacity: 0.35;
+    }
+    .fn-num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .fn-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .fn-doc-chip {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      border-top: var(--rule);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .fn-flow-arrow {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--data-1);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Section 3: 4-Step Audit Methodology & 7 Objectives Matrix */
+    .method-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .step-btn {
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: 2px solid var(--outline-variant);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .step-btn.is-active {
+      background: var(--primary-container);
+      border-bottom: var(--indicator);
+    }
+    .step-code {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .step-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .matrix-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .obj-list {
+      display: grid;
+      gap: 2px;
+      background: var(--outline-variant);
+      border: var(--rule);
+    }
+    .obj-btn {
+      background: var(--background);
+      border: 0;
+      border-left: 3px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+    }
+    .obj-btn:hover {
+      background: var(--surface-container);
+    }
+    .obj-btn.is-active {
+      background: var(--primary-container);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .obj-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .audit-pillar {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .audit-pillar.pillar-control { border-top: 3px solid var(--data-2); }
+    .audit-pillar.pillar-toc { border-top: 3px solid var(--data-1); }
+    .audit-pillar.pillar-stot { border-top: 3px solid var(--data-3); }
+
+    /* Section 4: Direction of Tests, Three-Way Match & TDB Impact */
+    .direction-canvas {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .doc-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .doc-stage {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      position: relative;
+    }
+    .doc-stage.is-start {
+      border-top: 3px solid var(--data-1);
+    }
+    .doc-stage.is-end {
+      border-top: 3px solid var(--data-3);
+    }
+    .doc-stage.is-match {
+      border-top: 3px solid var(--data-2);
+      background: var(--tint-purple);
+    }
+
+    .three-way-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .scenario-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .scenario-btn {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      display: grid;
+      gap: 2px;
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container);
+    }
+    .scenario-btn.is-active {
+      background: var(--primary-container);
+      border-left-color: var(--primary);
+    }
+
+    /* TDB Impact Simulator */
+    .tdb-simulator {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .carbon-select {
+      height: 44px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-lg) 0 var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      width: 100%;
+    }
+    .tdb-output-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .tdb-metric-card {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .tdb-metric-card.accent-magenta {
+      border-left: 3px solid var(--data-4);
+    }
+
+    /* Clean Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      border-bottom: var(--rule-strong);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule-strong);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .split-layout,
+      .matrix-layout,
+      .three-way-grid {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-sales-row,
+      .pipeline-secondary-row,
+      .method-steps,
+      .doc-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .tx-diagram-grid {
+        grid-template-columns: 1fr;
+      }
+      .tx-svg-bridge {
+        display: none;
+      }
+      .pipeline-sales-row,
+      .pipeline-secondary-row,
+      .method-steps,
+      .doc-track {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="mono-label">BAB 14 · AUDITING &amp; ASSURANCE SERVICES (ARENS, ELDER, BEASLEY &amp; HOGAN, ED. 18)</span>
+        <nav class="section-nav" aria-label="Navigasi Bagian">
+          <a class="nav-anchor" href="#bagian-1">01. Kelas Transaksi</a>
+          <a class="nav-anchor" href="#bagian-2">02. 8 Fungsi Bisnis</a>
+          <a class="nav-anchor" href="#bagian-3">03. Metodologi &amp; 7 Tujuan</a>
+          <a class="nav-anchor" href="#bagian-4">04. Integrasi &amp; TDB</a>
+        </nav>
+      </div>
+
+      <div>
+        <h1 class="display-title">Arsitektur Audit <strong>Siklus Penjualan &amp; Penagihan</strong></h1>
+        <p class="lede">
+          Peta sistem terstruktur mengenai alur transaksi, delapan fungsi bisnis beserta dokumen sumbernya,
+          metodologi pengujian pengendalian (TOC) dan pengujian substantif transaksi (STOT), serta integrasi arah pengujian
+          terhadap pengujian terinci atas saldo akun (TDB).
+        </p>
+      </div>
+
+      <!-- Summary KPI Tiles -->
+      <div class="kpi-grid">
+        <div class="kpi-tile is-primary">
+          <span class="mono-label">Kelas Transaksi Utama</span>
+          <span class="kpi-value">05</span>
+          <span class="kpi-helper">Penjualan, Penerimaan Kas, Retur, Penghapusan, &amp; Penyisihan Piutang</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Fungsi Bisnis Terintegrasi</span>
+          <span class="kpi-value">08</span>
+          <span class="kpi-helper">4 fungsi pengakuan penjualan + 4 fungsi penyelesaian &amp; penilaian</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Tujuan Audit Transaksi</span>
+          <span class="kpi-value">07</span>
+          <span class="kpi-helper">Occurrence hingga Presentation sebagai dasar desain TOC &amp; STOT</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Arah Pengujian Kunci</span>
+          <span class="kpi-value">02</span>
+          <span class="kpi-helper">Vouching (Overstatement) vs Tracing (Understatement) + 3-Way Match</span>
+        </div>
+      </div>
+
+      <!-- Auditor Color Legend -->
+      <div class="legend-bar" role="region" aria-label="Legenda Warna Auditor">
+        <span class="mono-label">Legenda Warna Auditor — Pemetaan Elemen Arsitektur</span>
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch swatch-blue" aria-hidden="true"></span>Alur Dokumen, Kelas Transaksi &amp; Tests of Controls (TOC)</span>
+          <span class="legend-item"><span class="swatch swatch-purple" aria-hidden="true"></span>Pengendalian Internal Kunci &amp; Otorisasi</span>
+          <span class="legend-item"><span class="swatch swatch-teal" aria-hidden="true"></span>Substantive Tests of Transactions (STOT)</span>
+          <span class="legend-item"><span class="swatch swatch-magenta" aria-hidden="true"></span>Dampak Akun Neraca &amp; Tests of Details of Balances (TDB)</span>
+          <span class="legend-item"><span class="swatch swatch-red" aria-hidden="true"></span>Risiko Salah Saji, Kecurangan &amp; Defisiensi Kontrol</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- BAGIAN 1: KELAS TRANSAKSI & AKUN TERKAIT -->
+    <section id="bagian-1" class="arch-section">
+      <div class="section-header">
+        <span class="mono-label">Bagian 01 · Arsitektur Akun &amp; Aliran Transaksi (Figure 14-1 &amp; Table 14-1)</span>
+        <h2 class="section-heading">Lima kelas transaksi bermuara pada <strong>empat akun inti siklus</strong></h2>
+        <p class="prose">
+          Selain penjualan tunai, seluruh aktivitas dalam siklus penjualan dan penagihan akhirnya mengalir ke
+          akun neraca <strong>Piutang Usaha</strong> atau <strong>Cadangan Kerugian Piutang</strong>, serta bermuara ke
+          <strong>Kas di Bank</strong>. Klik setiap kelas transaksi untuk menelusuri jejak debit-kredit dan fokus risiko auditnya.
+        </p>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" onclick="selectTxClass('all')">Tampilkan Semua Aliran</button>
+      </div>
+
+      <div class="split-layout">
+        <!-- Left: Interactive Transaction-to-Account Architecture -->
+        <div class="tx-arch-canvas">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <span class="mono-label">5 Kelas Transaksi Utama</span>
+            <span class="mono-label">Akun Buku Besar Terkait (T-Accounts)</span>
+          </div>
+
+          <div class="tx-diagram-grid">
+            <!-- Transaction Class Nodes -->
+            <div class="tx-col" id="tx-nodes-col">
+              <button type="button" class="tx-node is-selected" data-tx="sales" onclick="selectTxClass('sales')">
+                <span class="tx-node-sub">KELAS 01 · FUNGSI 1–4</span>
+                <span class="tx-node-title">Penjualan Kredit &amp; Tunai</span>
+                <span class="tx-node-sub">Dr. Piutang Usaha / Kas · Cr. Penjualan</span>
+              </button>
+              <button type="button" class="tx-node" data-tx="receipts" onclick="selectTxClass('receipts')">
+                <span class="tx-node-sub">KELAS 02 · FUNGSI 5</span>
+                <span class="tx-node-title">Penerimaan Kas</span>
+                <span class="tx-node-sub">Dr. Kas &amp; Potongan · Cr. Piutang Usaha</span>
+              </button>
+              <button type="button" class="tx-node" data-tx="returns" onclick="selectTxClass('returns')">
+                <span class="tx-node-sub">KELAS 03 · FUNGSI 6</span>
+                <span class="tx-node-title">Retur &amp; Pengurangan Penjualan</span>
+                <span class="tx-node-sub">Dr. Retur Penjualan · Cr. Piutang Usaha</span>
+              </button>
+              <button type="button" class="tx-node" data-tx="writeoff" onclick="selectTxClass('writeoff')">
+                <span class="tx-node-sub">KELAS 04 · FUNGSI 7</span>
+                <span class="tx-node-title">Penghapusan Piutang Tak Tertagih</span>
+                <span class="tx-node-sub">Dr. Cadangan Kerugian · Cr. Piutang Usaha</span>
+              </button>
+              <button type="button" class="tx-node" data-tx="baddebt" onclick="selectTxClass('baddebt')">
+                <span class="tx-node-sub">KELAS 05 · FUNGSI 8</span>
+                <span class="tx-node-title">Beban Piutang Tak Tertagih</span>
+                <span class="tx-node-sub">Dr. Beban Piutang Tak Tertagih · Cr. Cadangan</span>
+              </button>
+            </div>
+
+            <!-- SVG Connector Bridge -->
+            <svg class="tx-svg-bridge" viewBox="0 0 56 420" preserveAspectRatio="none" aria-hidden="true" id="tx-bridge-svg">
+              <!-- Sales paths -->
+              <path id="wire-sales-rev" d="M 0 42 C 28 42, 28 42, 56 42" fill="none" stroke="var(--data-1)" stroke-width="2.5"/>
+              <path id="wire-sales-ar" d="M 0 42 C 28 42, 28 145, 56 145" fill="none" stroke="var(--data-1)" stroke-width="2.5"/>
+              <!-- Cash receipts paths -->
+              <path id="wire-rec-cash" d="M 0 125 C 28 125, 28 265, 56 265" fill="none" stroke="var(--data-3)" stroke-width="2"/>
+              <path id="wire-rec-ar" d="M 0 125 C 28 125, 28 155, 56 155" fill="none" stroke="var(--data-3)" stroke-width="2"/>
+              <!-- Returns paths -->
+              <path id="wire-ret-ar" d="M 0 210 C 28 210, 28 165, 56 165" fill="none" stroke="var(--data-2)" stroke-width="2"/>
+              <path id="wire-ret-rev" d="M 0 210 C 28 210, 28 55, 56 55" fill="none" stroke="var(--data-2)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Writeoff paths -->
+              <path id="wire-wo-ar" d="M 0 295 C 28 295, 28 175, 56 175" fill="none" stroke="var(--error)" stroke-width="2"/>
+              <path id="wire-wo-all" d="M 0 295 C 28 295, 28 365, 56 365" fill="none" stroke="var(--error)" stroke-width="2"/>
+              <!-- Bad debt paths -->
+              <path id="wire-bd-all" d="M 0 380 C 28 380, 28 375, 56 375" fill="none" stroke="var(--data-4)" stroke-width="2"/>
+            </svg>
+
+            <!-- T-Account Nodes -->
+            <div class="tx-col" id="acct-nodes-col">
+              <div class="acct-node is-highlighted" data-acct="sales">
+                <span class="mono-label">Laba Rugi · Pendapatan</span>
+                <span class="tx-node-title">Penjualan &amp; Kontra Penjualan</span>
+                <div class="acct-t-bar">
+                  <div class="acct-dr"><strong>Dr:</strong> Retur &amp; Potongan</div>
+                  <div class="acct-cr"><strong>Cr:</strong> Penjualan Tunai &amp; Kredit</div>
+                </div>
+              </div>
+
+              <div class="acct-node is-highlighted" data-acct="ar">
+                <span class="mono-label">Neraca · Aset Lancar Inti</span>
+                <span class="tx-node-title">Piutang Usaha (Accounts Receivable)</span>
+                <div class="acct-t-bar">
+                  <div class="acct-dr"><strong>Dr:</strong> Saldo Awal + Penjualan Kredit</div>
+                  <div class="acct-cr"><strong>Cr:</strong> Kas, Retur, Penghapusan</div>
+                </div>
+              </div>
+
+              <div class="acct-node" data-acct="cash">
+                <span class="mono-label">Neraca · Aset Lancar</span>
+                <span class="tx-node-title">Kas di Bank (Cash in Bank)</span>
+                <div class="acct-t-bar">
+                  <div class="acct-dr"><strong>Dr:</strong> Penjualan Tunai + Penerimaan Piutang</div>
+                  <div class="acct-cr"><strong>Cr:</strong> (Siklus Pengeluaran)</div>
+                </div>
+              </div>
+
+              <div class="acct-node" data-acct="allowance">
+                <span class="mono-label">Neraca &amp; Laba Rugi · Penilaian</span>
+                <span class="tx-node-title">Cadangan Kerugian &amp; Beban Piutang</span>
+                <div class="acct-t-bar">
+                  <div class="acct-dr"><strong>Dr:</strong> Penghapusan Piutang + Beban (L/R)</div>
+                  <div class="acct-cr"><strong>Cr:</strong> Penyisihan Estimasi Piutang</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Adjacent Inspector Panel -->
+        <aside class="inspector-panel" id="tx-inspector" aria-live="polite">
+          <div>
+            <span class="tag tag-mono" id="tx-insp-badge">KELAS 01 · PENJUALAN</span>
+            <h3 class="sub-heading" style="margin-top:var(--space-sm);" id="tx-insp-title">Penjualan Kredit &amp; Tunai</h3>
+            <p class="prose" id="tx-insp-desc"></p>
+          </div>
+          <div class="inspector-block">
+            <span class="mono-label">Dampak Jurnal Akuntansi</span>
+            <ul class="kv-list" id="tx-insp-journal"></ul>
+          </div>
+          <div class="inspector-block" style="border-left: 3px solid var(--error);">
+            <span class="mono-label">Risiko Audit &amp; Pengujian Dominan</span>
+            <p style="margin:0; font-size:0.9rem;" id="tx-insp-risk"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BAGIAN 2: DELAPAN FUNGSI BISNIS & DOKUMEN TERKAIT -->
+    <section id="bagian-2" class="arch-section">
+      <div class="section-header">
+        <span class="mono-label">Bagian 02 · Peta Sistem &amp; Alur Dokumen (Table 14-1, hal. 492–497)</span>
+        <h2 class="section-heading">Delapan fungsi bisnis dan <strong>arsitektur dokumen sumber</strong></h2>
+        <p class="prose">
+          Sebelum menilai risiko pengendalian dan merancang pengujian, auditor harus memahami delapan fungsi bisnis
+          yang mengubah permintaan pelanggan menjadi piutang dan kas. Gunakan filter untuk menyorot jalur tertentu, lalu klik kartu fungsi untuk melihat pengendalian kunci dan jejak dokumennya.
+        </p>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="Filter Jalur Fungsi Bisnis">
+        <button type="button" class="btn btn-filter is-active" data-fn-filter="all" onclick="filterFunctions('all')">Semua Fungsi (08)</button>
+        <button type="button" class="btn btn-filter" data-fn-filter="sales" onclick="filterFunctions('sales')">Alur Penjualan (Fungsi 1–4)</button>
+        <button type="button" class="btn btn-filter" data-fn-filter="cash" onclick="filterFunctions('cash')">Penerimaan Kas (Fungsi 5)</button>
+        <button type="button" class="btn btn-filter" data-fn-filter="adj" onclick="filterFunctions('adj')">Retur &amp; Penilaian Piutang (Fungsi 6–8)</button>
+      </div>
+
+      <div class="split-layout">
+        <!-- Pipeline Flow Grid -->
+        <div class="pipeline-wrap">
+          <div>
+            <div class="pipeline-group-label">
+              <span class="mono-label">Jalur Utama: Pengakuan Pendapatan &amp; Piutang (Fungsi 01 → 04)</span>
+              <span class="tag tag-mono">KELAS: PENJUALAN</span>
+            </div>
+            <div class="pipeline-sales-row">
+              <button type="button" class="fn-card is-selected" data-fn="1" data-group="sales" onclick="selectFunction(1)">
+                <span class="fn-num">FUNGSI 01</span>
+                <span class="fn-title">Pemrosesan Pesanan Pelanggan</span>
+                <span class="fn-flow-arrow"><i data-lucide="arrow-right" style="width:14px;height:14px;"></i> Menuju Kredit</span>
+                <span class="fn-doc-chip">Customer Order · Sales Order</span>
+              </button>
+              <button type="button" class="fn-card" data-fn="2" data-group="sales" onclick="selectFunction(2)">
+                <span class="fn-num">FUNGSI 02</span>
+                <span class="fn-title">Persetujuan Kredit</span>
+                <span class="fn-flow-arrow"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> Otorisasi Kirim</span>
+                <span class="fn-doc-chip">Credit Approval on SO / Master Limit</span>
+              </button>
+              <button type="button" class="fn-card" data-fn="3" data-group="sales" onclick="selectFunction(3)">
+                <span class="fn-num">FUNGSI 03</span>
+                <span class="fn-title">Pengiriman Barang</span>
+                <span class="fn-flow-arrow"><i data-lucide="truck" style="width:14px;height:14px;"></i> Titik Transfer Aset</span>
+                <span class="fn-doc-chip">Shipping Document / Bill of Lading</span>
+              </button>
+              <button type="button" class="fn-card" data-fn="4" data-group="sales" onclick="selectFunction(4)">
+                <span class="fn-num">FUNGSI 04</span>
+                <span class="fn-title">Penagihan &amp; Pencatatan Penjualan</span>
+                <span class="fn-flow-arrow"><i data-lucide="file-spreadsheet" style="width:14px;height:14px;"></i> Posting GL &amp; AR</span>
+                <span class="fn-doc-chip">Sales Invoice · Sales Journal · AR Master</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="pipeline-group-label">
+              <span class="mono-label">Jalur Penyelesaian Kas, Retur, &amp; Penilaian Akhir (Fungsi 05 → 08)</span>
+              <span class="tag tag-mono tag-teal">KELAS: KAS, RETUR, PENGHAPUSAN, PENYISIHAN</span>
+            </div>
+            <div class="pipeline-secondary-row">
+              <button type="button" class="fn-card" data-fn="5" data-group="cash" onclick="selectFunction(5)">
+                <span class="fn-num">FUNGSI 05</span>
+                <span class="fn-title">Pemrosesan Penerimaan Kas</span>
+                <span class="fn-flow-arrow"><i data-lucide="banknote" style="width:14px;height:14px;"></i> Setoran &amp; Jurnal</span>
+                <span class="fn-doc-chip">Remittance Advice · Prelisting · CR Journal</span>
+              </button>
+              <button type="button" class="fn-card" data-fn="6" data-group="adj" onclick="selectFunction(6)">
+                <span class="fn-num">FUNGSI 06</span>
+                <span class="fn-title">Pemrosesan Retur Penjualan</span>
+                <span class="fn-flow-arrow"><i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i> Pengurang Piutang</span>
+                <span class="fn-doc-chip">Credit Memo · Sales Returns Journal</span>
+              </button>
+              <button type="button" class="fn-card" data-fn="7" data-group="adj" onclick="selectFunction(7)">
+                <span class="fn-num">FUNGSI 07</span>
+                <span class="fn-title">Penghapusan Piutang Tak Tertagih</span>
+                <span class="fn-flow-arrow"><i data-lucide="file-x" style="width:14px;height:14px;"></i> Otorisasi Khusus</span>
+                <span class="fn-doc-chip">Uncollectible Auth Form · General Journal</span>
+              </button>
+              <button type="button" class="fn-card" data-fn="8" data-group="adj" onclick="selectFunction(8)">
+                <span class="fn-num">FUNGSI 08</span>
+                <span class="fn-title">Penyisihan Piutang Tak Tertagih</span>
+                <span class="fn-flow-arrow"><i data-lucide="calculator" style="width:14px;height:14px;"></i> Estimasi NRV</span>
+                <span class="fn-doc-chip">Aged Trial Balance · General Journal</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Function Detail Inspector -->
+        <aside class="inspector-panel" id="fn-inspector" aria-live="polite">
+          <div>
+            <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+              <span class="tag tag-mono" id="fn-insp-num">FUNGSI 01</span>
+              <span class="tag tag-mono tag-neutral" id="fn-insp-class">KELAS: PENJUALAN</span>
+            </div>
+            <h3 class="sub-heading" style="margin-top:var(--space-sm);" id="fn-insp-title">Pemrosesan Pesanan Pelanggan</h3>
+            <p class="prose" id="fn-insp-desc"></p>
+          </div>
+
+          <div class="inspector-block">
+            <span class="mono-label">Dokumen &amp; Catatan Akuntansi</span>
+            <ul class="kv-list" id="fn-insp-docs"></ul>
+          </div>
+
+          <div class="inspector-block" style="border-left: 3px solid var(--data-2);">
+            <span class="mono-label">Pengendalian Internal Kunci &amp; Pemisahan Tugas</span>
+            <p style="margin:0; font-size:0.9rem;" id="fn-insp-control"></p>
+          </div>
+
+          <div class="inspector-block" style="border-left: 3px solid var(--data-3);">
+            <span class="mono-label">Fokus Audit &amp; Risiko Utama</span>
+            <p style="margin:0; font-size:0.9rem;" id="fn-insp-audit"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BAGIAN 3: METODOLOGI PENGUJIAN AUDIT & 7 TUJUAN AUDIT TRANSAKSI -->
+    <section id="bagian-3" class="arch-section">
+      <div class="section-header">
+        <span class="mono-label">Bagian 03 · Metodologi Desain TOC &amp; STOT (Figure 13-6 &amp; Table 14-2)</span>
+        <h2 class="section-heading">Empat tahap metodologi menuju <strong>tujuh tujuan audit transaksi</strong></h2>
+        <p class="prose">
+          Auditor merancang Tests of Controls (TOC) dan Substantive Tests of Transactions (STOT) melalui alur empat langkah yang sistematis.
+          Demi efisiensi, TOC dan STOT umumnya dilaksanakan secara <strong>simultan</strong> pada sampel transaksi yang sama (misalnya inspeksi sekaligus <em>reperformance</em>).
+        </p>
+      </div>
+
+      <!-- 4-Step Interactive Methodology -->
+      <div class="layer-box">
+        <div class="method-steps" role="group" aria-label="Tahap Metodologi Pengujian Audit">
+          <button type="button" class="step-btn is-active" data-step="1" onclick="selectMethodStep(1)">
+            <span class="step-code">TAHAP 01</span>
+            <span class="step-name">Pahami Pengendalian Internal</span>
+            <span class="mono-label">Narasi · Flowchart · ADA</span>
+          </button>
+          <button type="button" class="step-btn" data-step="2" onclick="selectMethodStep(2)">
+            <span class="step-code">TAHAP 02</span>
+            <span class="step-name">Tetapkan Control Risk Terencana</span>
+            <span class="mono-label">Identifikasi Key Controls</span>
+          </button>
+          <button type="button" class="step-btn" data-step="3" onclick="selectMethodStep(3)">
+            <span class="step-code">TAHAP 03</span>
+            <span class="step-name">Rancang &amp; Lakukan TOC</span>
+            <span class="mono-label">Efektivitas Operasi Kontrol</span>
+          </button>
+          <button type="button" class="step-btn" data-step="4" onclick="selectMethodStep(4)">
+            <span class="step-code">TAHAP 04</span>
+            <span class="step-name">Rancang &amp; Lakukan STOT</span>
+            <span class="mono-label">Salah Saji Moneter (7 Tujuan)</span>
+          </button>
+        </div>
+
+        <div class="layer-box-nested" style="margin-top:var(--space-md);" id="method-detail-box" aria-live="polite">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+            <strong id="method-detail-title" style="font-size:1.05rem;">Tahap 01: Memahami Sistem Pengendalian Internal — Siklus Penjualan</strong>
+            <span class="tag tag-mono" id="method-detail-tag">FASE II · PEMAHAMAN DESAIN</span>
+          </div>
+          <p class="prose" id="method-detail-text"></p>
+          <div style="margin-top:var(--space-sm); display:flex; flex-wrap:wrap; gap:var(--space-sm);" id="method-detail-chips"></div>
+        </div>
+      </div>
+
+      <!-- 7 Transaction-Related Audit Objectives Matrix -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-md);">
+          <div>
+            <h3 class="sub-heading" style="margin:0;">Matriks 7 Tujuan Audit Terkait Transaksi (Table 14-2)</h3>
+            <span class="mono-label">Pilih tujuan audit untuk membedah Pengendalian Kunci, TOC, dan STOT</span>
+          </div>
+          <div class="btn-row" role="group" aria-label="Pilih Siklus Transaksi Matriks">
+            <button type="button" class="btn btn-filter is-active" data-cycle-matrix="sales" onclick="switchMatrixCycle('sales')">Fokus: Transaksi Penjualan</button>
+            <button type="button" class="btn btn-filter" data-cycle-matrix="cash" onclick="switchMatrixCycle('cash')">Fokus: Penerimaan Kas</button>
+          </div>
+        </div>
+
+        <div class="matrix-layout">
+          <div class="obj-list" id="obj-selector-list" role="listbox" aria-label="Daftar 7 Tujuan Audit Transaksi">
+            <button type="button" class="obj-btn is-active" data-obj="occurrence" onclick="selectObjective('occurrence')">
+              <span>1. Occurrence (Keterjadian)</span>
+              <span class="tag tag-mono">OVERSTATEMENT</span>
+            </button>
+            <button type="button" class="obj-btn" data-obj="completeness" onclick="selectObjective('completeness')">
+              <span>2. Completeness (Kelengkapan)</span>
+              <span class="tag tag-mono tag-teal">UNDERSTATEMENT</span>
+            </button>
+            <button type="button" class="obj-btn" data-obj="accuracy" onclick="selectObjective('accuracy')">
+              <span>3. Accuracy (Keakuratan)</span>
+              <span class="tag tag-mono tag-purple">VALUASI HARGA/QTY</span>
+            </button>
+            <button type="button" class="obj-btn" data-obj="posting" onclick="selectObjective('posting')">
+              <span>4. Posting &amp; Summarization</span>
+              <span class="tag tag-mono tag-neutral">GL &amp; MASTER FILE</span>
+            </button>
+            <button type="button" class="obj-btn" data-obj="classification" onclick="selectObjective('classification')">
+              <span>5. Classification (Klasifikasi)</span>
+              <span class="tag tag-mono tag-neutral">AKUN TEPAT</span>
+            </button>
+            <button type="button" class="obj-btn" data-obj="timing" onclick="selectObjective('timing')">
+              <span>6. Timing (Ketepatan Waktu)</span>
+              <span class="tag tag-mono tag-magenta">CUTOFF PERIODE</span>
+            </button>
+            <button type="button" class="obj-btn" data-obj="presentation" onclick="selectObjective('presentation')">
+              <span>7. Presentation (Penyajian)</span>
+              <span class="tag tag-mono tag-neutral">DISCLOSURE</span>
+            </button>
+          </div>
+
+          <div class="inspector-panel" id="obj-detail-panel" aria-live="polite">
+            <div>
+              <span class="mono-label" id="obj-cycle-label">TRANSAKSI PENJUALAN · TUJUAN 01</span>
+              <h3 class="sub-heading" style="margin-top:var(--space-xs);" id="obj-title">Occurrence — Penjualan yang Tercatat Benar-Benar Terjadi</h3>
+              <p class="prose" id="obj-meaning"></p>
+            </div>
+
+            <div class="obj-detail-grid">
+              <div class="audit-pillar pillar-control">
+                <span class="mono-label">Pengendalian Kunci (Key Control)</span>
+                <p style="margin:0; font-size:0.9rem;" id="obj-control"></p>
+              </div>
+              <div class="audit-pillar pillar-toc">
+                <span class="mono-label">Tests of Controls (TOC)</span>
+                <p style="margin:0; font-size:0.9rem;" id="obj-toc"></p>
+              </div>
+              <div class="audit-pillar pillar-stot">
+                <span class="mono-label">Substantive Tests (STOT)</span>
+                <p style="margin:0; font-size:0.9rem;" id="obj-stot"></p>
+              </div>
+            </div>
+
+            <div class="inspector-block" style="border-left:3px solid var(--error);">
+              <span class="mono-label">Potensi Salah Saji &amp; Defisiensi Kontrol</span>
+              <p style="margin:0; font-size:0.9rem;" id="obj-risk"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 4: INTEGRASI PENGUJIAN — ARAH PENGUJIAN, THREE-WAY MATCH & DAMPAK TDB -->
+    <section id="bagian-4" class="arch-section">
+      <div class="section-header">
+        <span class="mono-label">Bagian 04 · Integrasi Pengujian &amp; Dampak terhadap Saldo (Figure 14-7 &amp; Bab 16)</span>
+        <h2 class="section-heading">Arah pengujian, <strong>Three-Way Match</strong>, dan dampak ke TDB</h2>
+        <p class="prose">
+          Ketepatan pengujian substantif bergantung pada arah penelusuran bukti (<em>Vouching</em> vs <em>Tracing</em>),
+          pencocokan integritas dokumen (<em>Three-Way Match</em>), serta bagaimana temuan TOC &amp; STOT membentuk strategi pengujian saldo akhir (TDB).
+        </p>
+      </div>
+
+      <!-- 4A. Direction of Tests Interactive Explorer -->
+      <div class="direction-canvas">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-md);">
+          <div>
+            <h3 class="sub-heading" style="margin:0;">Simulasi Arah Pengujian (Direction of Tests)</h3>
+            <span class="mono-label">Bandingkan jalur Vouching (Occurrence) dan Tracing (Completeness)</span>
+          </div>
+          <div class="btn-row" role="group" aria-label="Pilih Arah Pengujian">
+            <button type="button" class="btn btn-filter is-active" data-dir="vouching" onclick="selectDirection('vouching')">Vouching (Uji Occurrence)</button>
+            <button type="button" class="btn btn-filter" data-dir="tracing" onclick="selectDirection('tracing')">Tracing (Uji Completeness)</button>
+          </div>
+        </div>
+
+        <!-- Visual Document Flow Track -->
+        <div class="doc-track" id="direction-track">
+          <div class="doc-stage is-end" id="stage-co">
+            <span class="mono-label" id="stage-co-role">TITIK AKHIR BUKTI</span>
+            <strong style="font-size:0.95rem;">Customer Order &amp; Sales Order</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);">Persetujuan kredit &amp; otorisasi pesanan awal.</span>
+          </div>
+          <div class="doc-stage is-match" id="stage-bol">
+            <span class="mono-label" id="stage-bol-role">VERIFIKASI FISIK</span>
+            <strong style="font-size:0.95rem;">Shipping Document / Bill of Lading</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);">Bukti pengiriman barang riil keluar gudang.</span>
+          </div>
+          <div class="doc-stage" id="stage-inv">
+            <span class="mono-label" id="stage-inv-role">DOKUMEN PENAGIHAN</span>
+            <strong style="font-size:0.95rem;">Sales Invoice</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);">Rincian kuantitas, harga resmi, &amp; total tagihan.</span>
+          </div>
+          <div class="doc-stage is-start" id="stage-jr">
+            <span class="mono-label" id="stage-jr-role">TITIK MULAI SAMPEL</span>
+            <strong style="font-size:0.95rem;">Sales Journal &amp; AR Master File</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);">Pencatatan akuntansi yang dilaporkan di neraca/L-R.</span>
+          </div>
+        </div>
+
+        <!-- SVG Direction Banner -->
+        <div class="layer-box-nested" id="direction-summary-box" aria-live="polite">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+            <strong id="dir-headline" style="color:var(--primary);">Arah Vouching: Jurnal Penjualan → Dokumen Sumber (Mundur / Backward)</strong>
+            <span class="tag tag-mono" id="dir-risk-tag">MENDETEKSI OVERSTATEMENT / PENJUALAN FIKTIF</span>
+          </div>
+          <p class="prose" id="dir-explanation"></p>
+        </div>
+      </div>
+
+      <!-- 4B. Three-Way Match Interactive Validator -->
+      <div class="three-way-grid">
+        <div class="layer-box">
+          <span class="mono-label">Prosedur Three-Way Match &amp; Audit Data Analytics (ADA)</span>
+          <h3 class="sub-heading" style="margin-top:var(--space-xs);">Simulasi Uji Pencocokan Tiga Dokumen</h3>
+          <p style="font-size:0.9rem; color:var(--on-surface-variant); margin-top:0;">
+            Sistem akuntansi dan perangkat lunak ADA auditor mencocokkan atribut produk, kuantitas, dan otorisasi di antara
+            <strong>Sales Order</strong>, <strong>Bill of Lading</strong>, dan <strong>Sales Invoice</strong>. Pilih skenario transaksi di bawah ini untuk melihat deteksi pengecualian:
+          </p>
+          <div class="scenario-list" id="twm-scenarios">
+            <button type="button" class="scenario-btn is-active" data-twm="match" onclick="selectThreeWay('match')">
+              <strong style="font-size:0.9rem;">Skenario A: Cocok Sempurna (100 Unit)</strong>
+              <span class="mono-label">SO #4401 · BOL #8812 · INV #9904</span>
+            </button>
+            <button type="button" class="scenario-btn" data-twm="overbill" onclick="selectThreeWay('overbill')">
+              <strong style="font-size:0.9rem;">Skenario B: Kuantitas Faktur Melebihi Pengiriman</strong>
+              <span class="mono-label">SO 100 · BOL 80 · INV 100 — Anomali Akurasi</span>
+            </button>
+            <button type="button" class="scenario-btn" data-twm="unbilled" onclick="selectThreeWay('unbilled')">
+              <strong style="font-size:0.9rem;">Skenario C: Barang Terkirim Tanpa Faktur</strong>
+              <span class="mono-label">SO 150 · BOL 150 · INV [KOSONG] — Anomali Kelengkapan</span>
+            </button>
+            <button type="button" class="scenario-btn" data-twm="nocredit" onclick="selectThreeWay('nocredit')">
+              <strong style="font-size:0.9rem;">Skenario D: Penjualan Melebihi Batas Kredit</strong>
+              <span class="mono-label">SO #4418 tanpa Otorisasi Kredit — Anomali Kontrol</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="inspector-panel" id="twm-result-panel" aria-live="polite">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <span class="mono-label">Laporan Pengecualian (Exception Report)</span>
+            <span class="tag tag-mono tag-green" id="twm-status-tag">STATUS: TERVERIFIKASI</span>
+          </div>
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Dokumen</th>
+                  <th>Nomor Referensi</th>
+                  <th>Kuantitas</th>
+                  <th>Status Kontrol</th>
+                </tr>
+              </thead>
+              <tbody id="twm-table-body"></tbody>
+            </table>
+          </div>
+          <div class="inspector-block">
+            <span class="mono-label">Interpretasi &amp; Tindak Lanjut Auditor (TOC + STOT)</span>
+            <p style="margin:0; font-size:0.9rem;" id="twm-auditor-action"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4C. Impact on Tests of Details of Balances (TDB) Simulator -->
+      <div class="tdb-simulator">
+        <div>
+          <span class="mono-label">Integrasi Fase II ke Fase III (Figure 14-7 &amp; Bab 16)</span>
+          <h3 class="sub-heading" style="margin-top:var(--space-xs);">Simulator Dampak Hasil TOC &amp; STOT terhadap Tests of Details of Balances (TDB)</h3>
+          <p class="prose">
+            Ubah hasil pengujian transaksi di bawah untuk melihat penyesuaian langsung pada risiko deteksi terencana,
+            strategi <strong>konfirmasi piutang usaha</strong>, serta pengujian kas dan cadangan kerugian piutang.
+          </p>
+        </div>
+
+        <div class="sim-controls">
+          <div class="control-group">
+            <label for="select-toc-result" class="mono-label">1. Hasil Tests of Controls (TOC)</label>
+            <select id="select-toc-result" class="carbon-select" onchange="updateTdbImpact()">
+              <option value="low">Kontrol Efektif (Deviasi Sampel ≤ Tolerable Rate)</option>
+              <option value="med">Kontrol Moderat (Beberapa Deviasi Non-Sistematis)</option>
+              <option value="high">Kontrol Lemah (Defisiensi Material / Deviasi Tinggi)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="select-stot-result" class="mono-label">2. Hasil Substantive Tests of Transactions (STOT)</label>
+            <select id="select-stot-result" class="carbon-select" onchange="updateTdbImpact()">
+              <option value="clean">Tidak Ditemukan Salah Saji Moneter</option>
+              <option value="error">Ditemukan Salah Saji Moneter / Cutoff</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tdb-output-grid" id="tdb-output" aria-live="polite">
+          <div class="tdb-metric-card">
+            <span class="mono-label">Assessed Control Risk (Final)</span>
+            <strong style="font-size:1.15rem;" id="tdb-cr">Rendah (Low)</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);" id="tdb-cr-note">Kontrol berjalan efektif sepanjang periode.</span>
+          </div>
+          <div class="tdb-metric-card">
+            <span class="mono-label">Planned Detection Risk (TDB)</span>
+            <strong style="font-size:1.15rem;" id="tdb-pdr">Tinggi (High)</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);" id="tdb-pdr-note">Bukti rinci saldo dapat dikurangi secara terukur.</span>
+          </div>
+          <div class="tdb-metric-card accent-magenta">
+            <span class="mono-label">Jenis &amp; Sampel Konfirmasi Piutang</span>
+            <strong style="font-size:1.15rem;" id="tdb-conf">Kombinasi Positif &amp; Negatif (Sampel Kecil)</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);" id="tdb-conf-note">Menguji asersi existence, accuracy, dan cutoff.</span>
+          </div>
+          <div class="tdb-metric-card accent-magenta">
+            <span class="mono-label">Waktu Pengujian (Timing) &amp; Cutoff</span>
+            <strong style="font-size:1.15rem;" id="tdb-timing">Tanggal Interim + Roll-Forward Terbatas</strong>
+            <span style="font-size:0.85rem; color:var(--on-surface-variant);" id="tdb-timing-note">Uji pisah batas 20 transaksi akhir/awal tahun standar.</span>
+          </div>
+        </div>
+
+        <div class="layer-box-nested">
+          <span class="mono-label">Implikasi pada Akun Terkait Lainnya (Kas, Retur, &amp; Cadangan Kerugian Piutang)</span>
+          <p style="margin:var(--space-xs) 0 0; font-size:0.9375rem;" id="tdb-narrative"></p>
+        </div>
+      </div>
+
+      <!-- Summary Matrix Table of Integration -->
+      <div class="table-wrap">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th>Jenis Pengujian</th>
+              <th>Fase Audit</th>
+              <th>Objek yang Diukur</th>
+              <th>Contoh Bukti Dominan (Siklus Penjualan)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tests of Controls (TOC)</strong></td>
+              <td>Fase II</td>
+              <td>Efektivitas operasi pengendalian internal kunci (C1–C10)</td>
+              <td>Inspeksi dokumen pendukung, observasi <em>monthly statements</em>, <em>reperformance</em> via software</td>
+            </tr>
+            <tr>
+              <td><strong>Substantive Tests of Transactions (STOT)</strong></td>
+              <td>Fase II</td>
+              <td>Kebenaran moneter transaksi di jurnal &amp; buku pembantu (7 Tujuan)</td>
+              <td><em>Vouching</em> Jurnal Penjualan ke Faktur &amp; BOL; <em>Tracing</em> BOL ke Jurnal; hitung ulang faktur</td>
+            </tr>
+            <tr>
+              <td><strong>Substantive Analytical Procedures (SAP)</strong></td>
+              <td>Fase III</td>
+              <td>Kewajaran keseluruhan saldo transaksi dan saldo akun akhir</td>
+              <td>Analisis tren margin kotor bulanan, hari perputaran piutang, &amp; rasio cadangan piutang via ADA</td>
+            </tr>
+            <tr>
+              <td><strong>Tests of Details of Balances (TDB)</strong></td>
+              <td>Fase III</td>
+              <td>Ada tidaknya salah saji material pada saldo akhir laporan keuangan</td>
+              <td>Konfirmasi piutang usaha pelanggan, uji <em>detail tie-in aged trial balance</em>, &amp; uji <em>cutoff</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <span class="mono-label">Referensi Sumber Materi</span>
+      <span>
+        Disusun berdasarkan kerangka konsep Bab 13, Bab 14, dan Bab 16 dari buku
+        <em>Auditing and Assurance Services: An Integrated Approach</em>, 18th Global Edition
+        oleh Alvin A. Arens, Randal J. Elder, Mark S. Beasley, dan Chris E. Hogan (Pearson Education, 2023).
+      </span>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA LAYER (All strings use backtick template literals for safety)
+    // =========================================================================
+
+    const TX_DATA = {
+      all: {
+        badge: `IKHTISAR SIKLUS · 5 KELAS TRANSAKSI`,
+        title: `Aliran Terpadu Siklus Penjualan & Penagihan`,
+        desc: `Siklus dimulai dari penerimaan pesanan pelanggan, pengiriman barang, penagihan, hingga konversi piutang menjadi kas atau penyesuaian saldo melalui retur, penghapusan, dan penyisihan.`,
+        journals: [
+          `<strong>Penjualan Kredit:</strong> Dr. Piutang Usaha / Cr. Penjualan`,
+          `<strong>Penerimaan Kas:</strong> Dr. Kas di Bank & Potongan Tunai / Cr. Piutang Usaha`,
+          `<strong>Retur Penjualan:</strong> Dr. Retur & Pengurangan Penjualan / Cr. Piutang Usaha`,
+          `<strong>Penghapusan:</strong> Dr. Cadangan Kerugian Piutang / Cr. Piutang Usaha`,
+          `<strong>Penyisihan:</strong> Dr. Beban Piutang Tak Tertagih / Cr. Cadangan Kerugian`
+        ],
+        risk: `Kecuali penjualan tunai, setiap kelas transaksi bermuara ke akun Piutang Usaha atau Cadangan Kerugian Piutang. Pengujian pada satu kelas transaksi selalu memengaruhi keyakinan auditor atas saldo akhir akun neraca terkait.`,
+        accts: [`sales`, `ar`, `cash`, `allowance`],
+        wires: [`wire-sales-rev`, `wire-sales-ar`, `wire-rec-cash`, `wire-rec-ar`, `wire-ret-ar`, `wire-ret-rev`, `wire-wo-ar`, `wire-wo-all`, `wire-bd-all`]
+      },
+      sales: {
+        badge: `KELAS 01 · FUNGSI 01–04`,
+        title: `Penjualan Kredit & Penjualan Tunai`,
+        desc: `Mencakup pemrosesan pesanan pelanggan, persetujuan kredit, pengiriman barang, dan penagihan. Untuk sebagian besar perusahaan, pendapatan diakui saat barang dikirimkan (kewajiban pelaksanaan terpenuhi).`,
+        journals: [
+          `<strong>Penjualan Kredit:</strong> Debit Piutang Usaha · Kredit Penjualan`,
+          `<strong>Penjualan Tunai:</strong> Debit Kas di Bank · Kredit Penjualan`
+        ],
+        risk: `Risiko terbesar adalah overstatement pendapatan (pencatatan penjualan tanpa pengiriman riil, penagihan ganda, atau pengiriman ke pelanggan fiktif) dan misstatement cutoff pada akhir periode.`,
+        accts: [`sales`, `ar`],
+        wires: [`wire-sales-rev`, `wire-sales-ar`]
+      },
+      receipts: {
+        badge: `KELAS 02 · FUNGSI 05`,
+        title: `Penerimaan Kas (Cash Receipts)`,
+        desc: `Penerimaan kas dari pelunasan piutang pelanggan maupun penjualan tunai, termasuk pencatatan potongan tunai (cash discounts taken) dan pemutakhiran buku pembantu piutang.`,
+        journals: [
+          `<strong>Pelunasan Piutang:</strong> Debit Kas di Bank + Potongan Tunai · Kredit Piutang Usaha`
+        ],
+        risk: `Auditor paling mengkhawatirkan tujuan Completeness (kelengkapan)—memastikan seluruh kas yang diterima benar-benar disetor ke bank dan dicatat, guna mendeteksi pencurian atau penggelapan kas (skimming / lapping).`,
+        accts: [`cash`, `ar`],
+        wires: [`wire-rec-cash`, `wire-rec-ar`]
+      },
+      returns: {
+        badge: `KELAS 03 · FUNGSI 06`,
+        title: `Retur & Pengurangan Penjualan`,
+        desc: `Pengembalian barang oleh pelanggan atau pemberian pengurangan harga (allowances). Umumnya nilainya tidak material secara volume, namun menjadi titik rawan manipulasi atau penutupan pencurian kas.`,
+        journals: [
+          `<strong>Nota Kredit:</strong> Debit Retur & Pengurangan Penjualan (kontra pendapatan) · Kredit Piutang Usaha`
+        ],
+        risk: `Risiko utama adalah pencatatan retur fiktif untuk menutupi kas yang digelapkan atau penundaan pencatatan retur akhir tahun (cutoff) agar penjualan tampak lebih tinggi.`,
+        accts: [`sales`, `ar`],
+        wires: [`wire-ret-ar`, `wire-ret-rev`]
+      },
+      writeoff: {
+        badge: `KELAS 04 · FUNGSI 07`,
+        title: `Penghapusan Piutang Tak Tertagih`,
+        desc: `Penghapusan saldo piutang spesifik yang dipastikan tidak tertagih setelah upaya penagihan memadai. Tidak memengaruhi laba bersih secara langsung jika menggunakan metode cadangan.`,
+        journals: [
+          `<strong>Penghapusan:</strong> Debit Cadangan Kerugian Piutang · Kredit Piutang Usaha`
+        ],
+        risk: `Risiko kecurangan tinggi: karyawan dapat menghapus saldo piutang pelanggan yang sebenarnya sudah membayar tunai untuk menyembunyikan pencurian kas. Wajib ada otorisasi pejabat independen.`,
+        accts: [`ar`, `allowance`],
+        wires: [`wire-wo-ar`, `wire-wo-all`]
+      },
+      baddebt: {
+        badge: `KELAS 05 · FUNGSI 08`,
+        title: `Beban Piutang Tak Tertagih (Penyisihan)`,
+        desc: `Estimasi akuntansi periodik atas kerugian kredit yang diperkirakan tidak tertagih agar Piutang Usaha disajikan pada nilai realisasi bersih (realizable value).`,
+        journals: [
+          `<strong>Penyesuaian Akhir Periode:</strong> Debit Beban Piutang Tak Tertagih · Kredit Cadangan Kerugian Piutang`
+        ],
+        risk: `Risiko estimasi subjektif oleh manajemen untuk memanipulasi laba (income smoothing). Diuji terutama melalui penelaahan umur piutang (aged trial balance) pada fase TDB.`,
+        accts: [`allowance`],
+        wires: [`wire-bd-all`]
+      }
+    };
+
+    const FN_DATA = {
+      1: {
+        num: `FUNGSI 01`,
+        cls: `KELAS: PENJUALAN`,
+        title: `Pemrosesan Pesanan Pelanggan (Processing Customer Orders)`,
+        desc: `Permintaan barang dari pelanggan mengawali keseluruhan siklus penjualan dan penagihan. Secara hukum, pesanan tersebut merupakan penawaran untuk membeli barang dengan syarat tertentu, yang memicu pembuatan pesanan penjualan internal.`,
+        docs: [
+          `<strong>Customer Order:</strong> Permintaan tertulis/elektronik dari pelanggan untuk membeli barang.`,
+          `<strong>Sales Order (SO):</strong> Dokumen internal yang mencantumkan deskripsi, kuantitas, dan syarat barang yang dipesan.`
+        ],
+        control: `Penerimaan pesanan hanya dari pelanggan yang terdaftar dalam master file pelanggan resmi, disertai penomoran berurutan otomatis (prenumbered) atas Sales Order.`,
+        audit: `Memastikan hanya pesanan sah dan terotorisasi yang diproses ke tahap persetujuan kredit dan pengiriman.`
+      },
+      2: {
+        num: `FUNGSI 02`,
+        cls: `KELAS: PENJUALAN`,
+        title: `Persetujuan Kredit (Granting Credit)`,
+        desc: `Sebelum barang dikirimkan, pejabat yang berwenang harus menyetujui pemberian kredit kepada pelanggan untuk penjualan kredit. Kelemahan di fungsi ini sering memicu piutang macet dan kerugian kredit berlebih.`,
+        docs: [
+          `<strong>Approved Customer/Sales Order:</strong> Salinan pesanan dengan tanda tangan atau kode otorisasi kredit komputer.`,
+          `<strong>Customer Credit Master File:</strong> Basis data batas kredit (credit limit) tiap pelanggan.`
+        ],
+        control: `Otorisasi kredit otomatis oleh sistem komputer dengan membandingkan nilai pesanan + saldo berjalan terhadap batas kredit resmi, serta pemisahan fungsi kredit dari bagian penjualan.`,
+        audit: `Menilai risiko piutang tak tertagih (realizable value pada akun Piutang Usaha) jika banyak pengiriman lolos tanpa persetujuan kredit.`
+      },
+      3: {
+        num: `FUNGSI 03`,
+        cls: `KELAS: PENJUALAN`,
+        title: `Pengiriman Barang (Shipping Goods)`,
+        desc: `Titik kritis pertama di mana perusahaan memindahkan kepemilikan aset kepada pembeli. Menurut standar akuntansi, penjualan umumnya diakui pada saat barang dikirimkan (kewajiban pelaksanaan terpenuhi).`,
+        docs: [
+          `<strong>Shipping Document / Bill of Lading (BOL):</strong> Dokumen pengangkutan yang disiapkan saat pengiriman dan menjadi dasar utama penagihan serta pembaruan catatan persediaan perpetual.`
+        ],
+        control: `Dokumen pengiriman bernomor urut tercetak (prenumbered) dan dipertanggungjawabkan mingguan; pemisahan tugas antara gudang/pengiriman dengan bagian penagihan dan pencatatan.`,
+        audit: `Dokumen pengiriman adalah jangkar utama uji Completeness (tracing pengiriman ke jurnal) dan uji ketepatan pisah batas (cutoff).`
+      },
+      4: {
+        num: `FUNGSI 04`,
+        cls: `KELAS: PENJUALAN`,
+        title: `Penagihan Pelanggan & Pencatatan Penjualan`,
+        desc: `Menjamin seluruh pengiriman telah ditagih (completeness), tidak ada pengiriman yang ditagih lebih dari sekali (occurrence), dan setiap faktur dihitung dengan jumlah akurat (accuracy: kuantitas, harga resmi, ongkos angkut, syarat bayar).`,
+        docs: [
+          `<strong>Sales Invoice:</strong> Dokumen/catatan elektronik tagihan kepada pelanggan.`,
+          `<strong>Sales Transaction File & Sales Journal:</strong> Rekaman seluruh transaksi penjualan periode berjalan.`,
+          `<strong>AR Master File, AR Trial Balance & Monthly Statement:</strong> Buku pembantu piutang per pelanggan dan laporan tagihan bulanan.`
+        ],
+        control: `Harga satuan ditarik otomatis dari database harga resmi (C7); rekonsiliasi total batch kuantitas dikirim vs ditagih (C6); verifikasi internal faktur (C8); pengiriman laporan bulanan (C9); posting otomatis ke AR & GL (C10).`,
+        audit: `Fokus utama pada akurasi perhitungan faktur, kelengkapan penagihan, dan pengendalian otomatis posting ke buku besar.`
+      },
+      5: {
+        num: `FUNGSI 05`,
+        cls: `KELAS: PENERIMAAN KAS`,
+        title: `Pemrosesan & Pencatatan Penerimaan Kas`,
+        desc: `Meliputi penerimaan pembayaran tunai/transfer dari pelanggan, penyetoran ke bank secara utuh dan segera, serta pencatatan ke jurnal penerimaan kas dan pengurangan saldo piutang pelanggan.`,
+        docs: [
+          `<strong>Remittance Advice:</strong> Dokumen yang menyertai pembayaran pelanggan (berisi nama, nomor faktur, jumlah bayar).`,
+          `<strong>Prelisting of Cash Receipts:</strong> Daftar awal penerimaan kas oleh pihak independen sebelum disetor.`,
+          `<strong>Cash Receipts Journal:</strong> Jurnal pencatatan seluruh kas masuk dan potongan tunai.`
+        ],
+        control: `Pemisahan tugas ketat antara pemegang kas fisik, pencatat buku pembantu piutang, dan penyusun rekonsiliasi bank independen.`,
+        audit: `Penekanan pada deteksi kecurangan melalui prosedur Proof of Cash Receipts (rekonsiliasi total jurnal penerimaan kas terhadap total setoran aktual di rekening koran bank).`
+      },
+      6: {
+        num: `FUNGSI 06`,
+        cls: `KELAS: RETUR PENJUALAN`,
+        title: `Pemrosesan & Pencatatan Retur & Pengurangan Penjualan`,
+        desc: `Mencatat pengembalian barang dari pelanggan atau pemberian potongan harga atas barang yang rusak/tidak sesuai, diikuti pengurangan saldo piutang pelanggan terkait.`,
+        docs: [
+          `<strong>Credit Memo:</strong> Dokumen persetujuan pengurangan jumlah piutang pelanggan.`,
+          `<strong>Sales Returns and Allowances Journal:</strong> Jurnal khusus pencatatan retur dan pengurangan penjualan.`
+        ],
+        control: `Setiap Credit Memo wajib bernomor urut tercetak, disetujui pejabat independen, dan dilampiri laporan penerimaan barang retur (receiving report) dari gudang.`,
+        audit: `Memverifikasi validitas memo kredit bernilai besar, khususnya di sekitar tanggal neraca, untuk mencegah manipulasi pendapatan atau penutupan penggelapan kas.`
+      },
+      7: {
+        num: `FUNGSI 07`,
+        cls: `KELAS: PENGHAPUSAN PIUTANG`,
+        title: `Penghapusan Piutang Tak Tertagih`,
+        desc: `Mengeluarkan saldo piutang pelanggan tertentu dari catatan akuntansi apabila setelah upaya penagihan yang wajar piutang tersebut dipastikan tidak dapat ditagih kembali.`,
+        docs: [
+          `<strong>Uncollectible Account Authorization Form:</strong> Formulir otorisasi internal untuk menghapus piutang spesifik.`,
+          `<strong>General Journal:</strong> Pencatatan debit Cadangan Kerugian Piutang dan kredit Piutang Usaha.`
+        ],
+        control: `Otorisasi penghapusan wajib diberikan oleh pejabat yang sama sekali tidak menangani kas maupun pencatatan piutang, disertai bukti dokumentasi korespondensi penagihan.`,
+        audit: `Mencegah penghapusan fiktif yang dimanfaatkan untuk menutupi pencurian kas dari pelanggan yang sebenarnya telah melunasi tagihan.`
+      },
+      8: {
+        num: `FUNGSI 08`,
+        cls: `KELAS: BEBAN PIUTANG TAK TERTAGIH`,
+        title: `Penyisihan Piutang Tak Tertagih (Providing for Bad Debts)`,
+        desc: `Penentuan dan pencatatan penyisihan periodik atas piutang yang diperkirakan gagal tertagih pada akhir periode akuntansi sehingga nilai Piutang Usaha mencerminkan nilai realisasi bersih.`,
+        docs: [
+          `<strong>Accounts Receivable Aged Trial Balance:</strong> Daftar umur piutang sebagai dasar estimasi tingkat kegagalan bayar.`,
+          `<strong>General Journal:</strong> Jurnal penyesuaian Beban Piutang Tak Tertagih terhadap Cadangan Kerugian Piutang.`
+        ],
+        control: `Penelaahan berkala atas daftar umur piutang, kecukupan kebijakan cadangan, serta persetujuan penyesuaian oleh controller/manajemen.`,
+        audit: `Sebagian besar pengujian dilakukan pada Fase III (TDB) melalui evaluasi ulang kecukupan cadangan dan riwayat penghapusan aktual.`
+      }
+    };
+
+    const METHOD_STEPS = {
+      1: {
+        title: `Tahap 01: Memahami Sistem Pengendalian Internal — Siklus Penjualan`,
+        tag: `FASE II · PEMAHAMAN DESAIN`,
+        text: `Auditor mempelajari bagaimana transaksi mengalir di entitas menggunakan narasi, flowchart pengendalian internal, dan kuesioner. Auditor juga melakukan walkthrough (penelusuran satu transaksi dari awal hingga buku besar) atau memanfaatkan Audit Data Analytics (ADA) berupa process mining atas log transaksi ERP untuk mendeteksi transaksi yang menyimpang dari alur normal.`,
+        chips: [`Narasi & Flowchart`, `Kuesioner Pengendalian`, `Walkthrough`, `ADA Process Mining`]
+      },
+      2: {
+        title: `Tahap 02: Menilai Risiko Pengendalian Terencana (Planned Control Risk)`,
+        tag: `FASE II · EVALUASI KONTROL KUNCI`,
+        text: `Berdasarkan pemahaman desain sistem, auditor mengidentifikasi pengendalian kunci (key controls) yang mendukung ketujuh tujuan audit transaksi serta mengidentifikasi kelemahan/defisiensi kontrol. Pada tahap ini auditor menetapkan tingkat Control Risk terencana (rendah, sedang, atau maksimum) per tujuan audit.`,
+        chips: [`Identifikasi Key Controls (C1–C10)`, `Deteksi Defisiensi Kontrol`, `Penetapan CR Terencana`]
+      },
+      3: {
+        title: `Tahap 03: Menentukan Luas & Melaksanakan Tests of Controls (TOC)`,
+        tag: `FASE II · UJI EFEKTIVITAS OPERASI`,
+        text: `Apabila auditor berencana mengandalkan pengendalian untuk menurunkan Control Risk (atau wajib memberi opini atas ICFR pada perusahaan publik), auditor harus menguji efektivitas operasi kontrol sepanjang periode. Prosedur meliputi inspeksi dokumen (tanda persetujuan/verifikasi), observasi, wawancara, dan reperformance dengan perangkat lunak audit.`,
+        chips: [`Inspeksi Dokumen`, `Observasi & Tanya Jawab`, `Reperformance`, `Sampling Atribut`]
+      },
+      4: {
+        title: `Tahap 04: Merancang Substantive Tests of Transactions (STOT) secara Simultan`,
+        tag: `FASE II · UJI SALAH SAJI MONETER`,
+        text: `Auditor merancang pengujian substantif untuk mendeteksi salah saji rupiah (monetary misstatements) pada ketujuh tujuan audit transaksi. Luas STOT bergantung pada hasil TOC dan defisiensi yang ditemukan. Dalam praktik, TOC dan STOT sering dilakukan bersamaan pada sampel transaksi yang sama (misal reperformance memvalidasi kontrol sekaligus angka rupiah).`,
+        chips: [`Vouching & Tracing`, `Recalculation`, `Uji Simultan TOC + STOT`, `Penyesuaian TDB Fase III`]
+      }
+    };
+
+    const OBJECTIVES_DATA = {
+      sales: {
+        occurrence: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 01`,
+          title: `Occurrence — Penjualan yang Tercatat Benar-Benar Terjadi`,
+          meaning: `Memastikan seluruh penjualan yang tercatat dalam jurnal benar-benar merupakan pengiriman barang kepada pelanggan yang nyata dan bukan penjualan fiktif atau pencatatan ganda.`,
+          control: `Penjualan didukung dokumen pengiriman terotorisasi & pesanan pelanggan disetujui (C2); pemisahan tugas antara penagihan, pencatatan, dan kas (C3); pengiriman laporan bulanan ke pelanggan (C9).`,
+          toc: `Memeriksa salinan faktur penjualan terpilih untuk memastikan adanya kelengkapan dokumen pendukung (bill of lading dan customer order) serta otorisasi kredit.`,
+          stot: `Melakukan Vouching: menelusuri entri dari Jurnal Penjualan kembali ke faktur penjualan, bill of lading, sales order, dan customer order (Prosedur 14).`,
+          risk: `Risiko tinggi jika manajemen mengejar target komisi/laba dengan mencatat penjualan sebelum barang dikirim, menagih dua kali, atau mengirim ke pelanggan fiktif.`
+        },
+        completeness: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 02`,
+          title: `Completeness — Seluruh Transaksi Penjualan Telah Dicatat`,
+          meaning: `Memastikan tidak ada pengiriman barang ke pelanggan yang terlewat dari proses penagihan dan pencatatan dalam jurnal penjualan.`,
+          control: `Dokumen pengiriman bernomor urut tercetak (prenumbered) dan dipertanggungjawabkan mingguan (C5); perbandingan batch total kuantitas dikirim dengan kuantitas ditagih (C6).`,
+          toc: `Memeriksa urutan nomor dokumen pengiriman (account for sequence) untuk mencari nomor yang hilang serta memeriksa paraf petugas kontrol data pada berkas batch totals.`,
+          stot: `Melakukan Tracing: memilih sampel dokumen pengiriman (bill of lading) dan menelusurinya maju ke faktur penjualan serta Jurnal Penjualan (Prosedur 11).`,
+          risk: `Barang keluar gudang tetapi tidak pernah ditagih ke pelanggan menyebabkan understatement pendapatan dan hilangnya arus kas perusahaan.`
+        },
+        accuracy: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 03`,
+          title: `Accuracy — Penjualan Dicatat pada Jumlah yang Benar`,
+          meaning: `Memastikan kuantitas yang ditagih sama dengan kuantitas yang dikirim, menggunakan harga jual resmi yang disetujui, serta bebas kesalahan perkalian dan penjumlahan.`,
+          control: `Harga satuan diambil dari database daftar harga resmi (C7); verifikasi internal atas faktur (C8); perbandingan batch totals kuantitas (C6); pengiriman laporan bulanan (C9).`,
+          toc: `Memeriksa daftar harga resmi atas akurasi dan otorisasi; memeriksa tanda verifikasi internal pada faktur; mengobservasi pengiriman monthly statements.`,
+          stot: `Menghitung ulang (recompute) harga × kuantitas dan penjumlahan pada faktur penjualan, serta mencocokkan rincian faktur ke bill of lading, sales order, dan daftar harga resmi.`,
+          risk: `Salah input harga atau diskon tidak terotorisasi mengakibatkan tagihan terlalu rendah atau perselisihan piutang dengan pelanggan.`
+        },
+        posting: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 04`,
+          title: `Posting & Summarization — Pemostingan & Pengikhtisaran Tepat`,
+          meaning: `Memastikan transaksi penjualan diikhtisarkan dengan benar dalam jurnal penjualan dan diposting akurat ke buku pembantu piutang (AR master file) serta buku besar.`,
+          control: `Komputer secara otomatis memosting transaksi penjualan ke catatan pembantu piutang dan buku besar (C10); pengiriman laporan bulanan pelanggan (C9).`,
+          toc: `Menggunakan perangkat lunak audit untuk menguji pengendalian TI atas pemostingan otomatis batch penjualan ke buku pembantu piutang dan buku besar.`,
+          stot: `Melakukan footing dan cross-footing atas Jurnal Penjualan serta menelusuri totalnya ke akun Penjualan dan Piutang Usaha di Buku Besar (General Ledger).`,
+          risk: `Ketidaksesuaian antara saldo buku pembantu per pelanggan dengan saldo kontrol Piutang Usaha di neraca.`
+        },
+        classification: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 05`,
+          title: `Classification — Transaksi Penjualan Diklasifikasikan dengan Tepat`,
+          meaning: `Memastikan penjualan dicatat pada akun buku besar yang semestinya (misalnya membedakan penjualan barang dagangan dengan penjualan aset tetap, atau segmen lini produk).`,
+          control: `Penggunaan bagan akun (chart of accounts) yang jelas dan verifikasi internal klasifikasi akun sebelum pencatatan.`,
+          toc: `Memeriksa salinan faktur penjualan dan dokumen pendukung untuk bukti telah dilakukannya verifikasi internal atas klasifikasi akun.`,
+          stot: `Memeriksa klasifikasi akun pada sampel faktur penjualan dan membandingkannya dengan bagan akun serta entri Jurnal Penjualan.`,
+          risk: `Salah klasifikasi penjualan aset tetap ke pendapatan operasional atau salah pengelompokan segmen pendapatan dalam laporan keuangan.`
+        },
+        timing: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 06`,
+          title: `Timing — Penjualan Dicatat pada Tanggal yang Tepat`,
+          meaning: `Memastikan penjualan dicatat pada tanggal pengiriman barang (saat kewajiban pelaksanaan terpenuhi) sehingga masuk ke periode akuntansi yang benar.`,
+          control: `Dokumen pengiriman diteruskan ke bagian penagihan setiap hari dan faktur diterbitkan pada hari berikutnya secara berurutan (C4).`,
+          toc: `Memeriksa berkas dokumen pengiriman dan membandingkan tanggal pengiriman dengan tanggal penerbitan faktur untuk memastikan tidak ada keterlambatan penagihan.`,
+          stot: `Membandingkan tanggal pada bill of lading terpilih dengan tanggal pada sales invoice, Jurnal Penjualan, dan buku pembantu piutang (uji cutoff).`,
+          risk: `Pencatatan penjualan periode Januari lebih awal ke Desember (cutoff error) untuk mendongkrak pendapatan tahun berjalan.`
+        },
+        presentation: {
+          label: `TRANSAKSI PENJUALAN · TUJUAN 07`,
+          title: `Presentation — Agregasi & Pengungkapan Tepat`,
+          meaning: `Memastikan transaksi penjualan diagregasi/disagregasi dengan benar dan pengungkapan catatan kaki atas sifat, waktu, jumlah, serta ketidakpastian pendapatan dari kontrak pelanggan memadai.`,
+          control: `Penelaahan independen oleh controller terhadap catatan pengungkapan pendapatan dan pemisahan jenis pendapatan sesuai standar akuntansi.`,
+          toc: `Memeriksa dokumentasi penelaahan dan persetujuan pengungkapan kontrak pelanggan oleh pejabat akuntansi yang berwenang.`,
+          stot: `Menelaah pencatatan transaksi penjualan kontrak kompleks untuk memverifikasi kesesuaian disagregasi pendapatan dan pengungkapan di laporan keuangan.`,
+          risk: `Pengungkapan kontrak pelanggan atau penjualan pihak berelasi tidak memadai atau menyesatkan pembaca laporan keuangan.`
+        }
+      },
+      cash: {
+        occurrence: {
+          label: `PENERIMAAN KAS · TUJUAN 01`,
+          title: `Occurrence — Penerimaan Kas Tercatat Benar-Benar Diterima Bank`,
+          meaning: `Memastikan seluruh penerimaan kas yang dicatat dalam Jurnal Penerimaan Kas benar-benar telah diterima dan disetorkan ke rekening bank perusahaan.`,
+          control: `Pemisahan tugas penanganan kas fisik dan pencatatan; penyusunan rekonsiliasi bank bulanan secara independen.`,
+          toc: `Mengobservasi pemisahan tugas dan memeriksa rekonsiliasi bank bulanan untuk bukti verifikasi independen.`,
+          stot: `Melakukan Vouching: menelusuri entri Jurnal Penerimaan Kas ke prelisting penerimaan kas dan rekening koran bank (termasuk Proof of Cash Receipts).`,
+          risk: `Pencatatan pelunasan fiktif untuk memanipulasi rasio likuiditas atau menutupi kejanggalan saldo piutang.`
+        },
+        completeness: {
+          label: `PENERIMAAN KAS · TUJUAN 02`,
+          title: `Completeness — Seluruh Kas yang Diterima Telah Dicatat`,
+          meaning: `Tujuan paling krusial dalam audit penerimaan kas: memastikan tidak ada kas diterima dari pelanggan yang digelapkan sebelum dicatat di jurnal.`,
+          control: `Penyiapan prelisting penerimaan kas oleh pihak independen; pemisahan tugas penanganan kas dari pencatatan piutang; pengiriman monthly statement ke pelanggan.`,
+          toc: `Mengobservasi pembukaan surat/penerimaan kas dan penyiapan prelisting; memeriksa kepatuhan pengiriman laporan bulanan pelanggan.`,
+          stot: `Melakukan Tracing dari prelisting penerimaan kas dan remittance advice ke Jurnal Penerimaan Kas serta melaksanakan Proof of Cash Receipts.`,
+          risk: `Risiko kecurangan tinggi berupa skimming (kas dicuri sebelum dicatat) atau lapping (menutupi pencurian kas pelanggan A dengan setoran pelanggan B).`
+        },
+        accuracy: {
+          label: `PENERIMAAN KAS · TUJUAN 03`,
+          title: `Accuracy — Penerimaan Kas & Potongan Tunai Dicatat Akurat`,
+          meaning: `Memastikan jumlah kas disetor dan potongan tunai (cash discounts) dicatat sesuai jumlah aktual pada remittance advice dan rekening koran.`,
+          control: `Verifikasi internal atas kesesuaian total prelisting dengan slip setoran bank dan persetujuan potongan tunai sesuai syarat kredit.`,
+          toc: `Memeriksa tanda verifikasi internal pada ringkasan setoran kas harian dan otorisasi potongan tunai di luar masa diskon.`,
+          stot: `Membandingkan nilai pada prelisting, remittance advice, slip setoran bank, dan Jurnal Penerimaan Kas, serta menghitung ulang potongan tunai.`,
+          risk: `Kesalahan pencatatan nilai setoran atau pemberian potongan tunai fiktif guna menyembunyikan pengurangan kas.`
+        },
+        posting: {
+          label: `PENERIMAAN KAS · TUJUAN 04`,
+          title: `Posting & Summarization — Pemostingan ke AR Master File Tepat`,
+          meaning: `Memastikan setiap pelunasan kas dikreditkan ke pelanggan yang tepat pada buku pembantu piutang dan total jurnal diposting akurat ke buku besar.`,
+          control: `Pemostingan otomatis sistem komputer dan rekonsiliasi bulanan antara buku pembantu piutang dengan buku besar oleh petugas independen.`,
+          toc: `Menguji pengendalian aplikasi TI dan memeriksa bukti persetujuan rekonsiliasi bulanan buku pembantu piutang oleh controller.`,
+          stot: `Menjumlahkan Jurnal Penerimaan Kas dan menelusuri totalnya ke Buku Besar, serta menelusuri sampel penerimaan ke akun pelanggan di AR Master File.`,
+          risk: `Salah posting ke pelanggan lain dapat memicu sengketa tagihan atau menutupi praktik lapping.`
+        },
+        classification: {
+          label: `PENERIMAAN KAS · TUJUAN 05`,
+          title: `Classification — Penerimaan Kas Diklasifikasikan ke Akun Tepat`,
+          meaning: `Memastikan penerimaan dari pelunasan piutang tidak dicatat sebagai penjualan tunai atau penerimaan lain-lain.`,
+          control: `Kode akun standar pada layar entri dan verifikasi internal klasifikasi penerimaan kas non-reguler.`,
+          toc: `Memeriksa bukti verifikasi internal klasifikasi akun pada transaksi penerimaan kas terpilih.`,
+          stot: `Memeriksa Jurnal Penerimaan Kas untuk memastikan kredit akun tepat (Piutang Usaha vs Penjualan Tunai vs Pendapatan Lain).`,
+          risk: `Pencatatan ganda pendapatan jika pelunasan piutang keliru dikreditkan lagi ke akun Penjualan.`
+        },
+        timing: {
+          label: `PENERIMAAN KAS · TUJUAN 06`,
+          title: `Timing — Penerimaan Kas Dicatat pada Tanggal Diterima`,
+          meaning: `Memastikan kas dicatat pada periode akuntansi yang benar saat diterima, tanpa menahan pencatatan atau menggeser setoran akhir tahun.`,
+          control: `Prosedur penyetoran kas harian utuh ke bank dan pencatatan pada hari penerimaan.`,
+          toc: `Mengobservasi penyetoran kas harian dan membandingkan tanggal prelisting dengan tanggal pencatatan di jurnal.`,
+          stot: `Membandingkan tanggal setoran pada rekening koran bank (dan cutoff bank statement) dengan tanggal di Jurnal Penerimaan Kas.`,
+          risk: `Kiting atau window dressing kas pada akhir tahun buku untuk mempercantik posisi kas dan rasio lancar.`
+        },
+        presentation: {
+          label: `PENERIMAAN KAS · TUJUAN 07`,
+          title: `Presentation — Penyajian Arus Kas & Pengungkapan Memadai`,
+          meaning: `Memastikan arus kas masuk dari pelanggan diagregasi tepat dan kas yang dibatasi penggunaannya (restricted cash) diungkapkan dengan benar.`,
+          control: `Penelaahan manajemen atas klasifikasi arus kas operasi dan pengungkapan catatan kaki.`,
+          toc: `Memeriksa bukti review controller atas klasifikasi dan pengungkapan kas serta penerimaan kontrak pelanggan.`,
+          stot: `Menelaah jurnal penerimaan kas non-rutin untuk memverifikasi ketepatan penyajian dalam laporan arus kas dan catatan kaki.`,
+          risk: `Kas dibatasi atau uang muka pelanggan tercampur dalam saldo kas bebas tanpa pengungkapan memadai.`
+        }
+      }
+    };
+
+    const DIRECTION_DATA = {
+      vouching: {
+        headline: `Arah Vouching: Jurnal Penjualan → Dokumen Sumber (Mundur / Backward)`,
+        tag: `MENGUJI OCCURRENCE · MENDETEKSI OVERSTATEMENT`,
+        coRole: `TITIK AKHIR BUKTI`,
+        bolRole: `VERIFIKASI PENGIRIMAN`,
+        invRole: `DOKUMEN PENAGIHAN`,
+        jrRole: `TITIK MULAI SAMPEL`,
+        explanation: `Auditor memilih sampel entri yang sudah tercatat di Jurnal Penjualan (Sales Journal), lalu menelusuri mundur ke Sales Invoice, Shipping Document / Bill of Lading, hingga Sales Order dan Customer Order. Tujuannya membuktikan bahwa setiap penjualan tercatat benar-benar didukung pengiriman riil kepada pelanggan yang sah—bukan pencatatan fiktif atau duplikasi.`
+      },
+      tracing: {
+        headline: `Arah Tracing: Dokumen Pengiriman → Jurnal Penjualan (Maju / Forward)`,
+        tag: `MENGUJI COMPLETENESS · MENDETEKSI UNDERSTATEMENT`,
+        coRole: `DOKUMEN PESANAN AWAL`,
+        bolRole: `TITIK MULAI SAMPEL`,
+        invRole: `VERIFIKASI PENAGIHAN`,
+        jrRole: `TITIK AKHIR CATATAN`,
+        explanation: `Auditor memilih sampel dari arsip Shipping Document / Bill of Lading (barang yang benar-benar keluar dari gudang), lalu menelusuri maju ke Sales Invoice, Sales Journal, dan AR Master File. Tujuannya membuktikan bahwa seluruh barang yang dikirimkan telah ditagih dan dicatat lengkap ke dalam pembukuan.`
+      }
+    };
+
+    const THREE_WAY_DATA = {
+      match: {
+        status: `STATUS: COCOK SEMPURNA (NO EXCEPTION)`,
+        tagClass: `tag-green`,
+        rows: [
+          { doc: `Sales Order`, ref: `SO #4401`, qty: `100 unit`, ctrl: `Kredit Disetujui` },
+          { doc: `Bill of Lading`, ref: `BOL #8812`, qty: `100 unit`, ctrl: `Terkirim Tgl 28/12` },
+          { doc: `Sales Invoice`, ref: `INV #9904`, qty: `100 unit`, ctrl: `Harga Sesuai Master` }
+        ],
+        action: `Ketiga dokumen konsisten (100 unit) dengan otorisasi kredit valid dan harga sesuai price list database. Memberikan bukti simultan efektivitas pengendalian Three-Way Match (TOC) serta kebenaran Occurrence, Completeness, dan Accuracy transaksi (STOT).`
+      },
+      overbill: {
+        status: `PENGECUALIAN: KUANTITAS FAKTUR > PENGIRIMAN`,
+        tagClass: `tag-red`,
+        rows: [
+          { doc: `Sales Order`, ref: `SO #4409`, qty: `100 unit`, ctrl: `Kredit Disetujui` },
+          { doc: `Bill of Lading`, ref: `BOL #8819`, qty: `80 unit`, ctrl: `Stok Parsial Terkirim` },
+          { doc: `Sales Invoice`, ref: `INV #9911`, qty: `100 unit`, ctrl: `SELISIH +20 UNIT` }
+        ],
+        action: `Exception report terpicu karena faktur menagih 100 unit padahal hanya 80 unit yang dikirim. Indikasi lemahnya kontrol batch totals (C6) dan kesalahan asersi Accuracy serta Occurrence (overstatement penjualan 20 unit). Auditor memperluas STOT akurasi dan menuntut koreksi nota kredit.`
+      },
+      unbilled: {
+        status: `PENGECUALIAN: PENGIRIMAN TANPA FAKTUR`,
+        tagClass: `tag-red`,
+        rows: [
+          { doc: `Sales Order`, ref: `SO #4415`, qty: `150 unit`, ctrl: `Kredit Disetujui` },
+          { doc: `Bill of Lading`, ref: `BOL #8825`, qty: `150 unit`, ctrl: `Terkirim Tgl 30/12` },
+          { doc: `Sales Invoice`, ref: `[TIDAK ADA]`, qty: `0 unit`, ctrl: `UNBILLED SHIPMENT` }
+        ],
+        action: `ADA mendeteksi Bill of Lading tanpa pasangan Sales Invoice. Mengindikasikan kegagalan kontrol penomoran & penagihan harian (C4/C5) dan pelanggaran asersi Completeness (understatement penjualan & piutang). Auditor wajib menelusuri seluruh urutan BOL yang belum tertagih.`
+      },
+      nocredit: {
+        status: `PENGECUALIAN: PELANGGARAN BATAS KREDIT`,
+        tagClass: `tag-magenta`,
+        rows: [
+          { doc: `Sales Order`, ref: `SO #4418`, qty: `200 unit`, ctrl: `OVER CREDIT LIMIT` },
+          { doc: `Bill of Lading`, ref: `BOL #8830`, qty: `200 unit`, ctrl: `Tetap Dikirim` },
+          { doc: `Sales Invoice`, ref: `INV #9920`, qty: `200 unit`, ctrl: `Risiko Kolektibilitas` }
+        ],
+        action: `Meskipun kuantitas 200 unit cocok secara fisik, kontrol persetujuan kredit (Fungsi 02 / C1) berhasil dilewati (override). Temuan TOC ini tidak membatalkan penjualan, namun memaksa auditor meningkatkan risiko salah saji pada asersi Realizable Value dan memperluas pengujian Cadangan Kerugian Piutang di Fase III.`
+      }
+    };
+
+    const TDB_MATRIX = {
+      'low-clean': {
+        cr: `Rendah (Low)`,
+        crNote: `Pengendalian kunci efektif & teruji tanpa deviasi material.`,
+        pdr: `Tinggi (High)`,
+        pdrNote: `Auditor dapat mengandalkan bukti Fase II dan mengurangi TDB.`,
+        conf: `Kombinasi Positif & Negatif (Sampel Kecil)`,
+        confNote: `Konfirmasi negatif dapat dipakai untuk saldo kecil/banyak jika CR rendah.`,
+        timing: `Tanggal Interim (misal 30 Nov) + Roll-Forward`,
+        timingNote: `Pengujian cutoff 20 transaksi sebelum & sesudah akhir tahun dalam skala standar.`,
+        narrative: `Karena kontrol siklus penjualan dan penerimaan kas efektif serta tidak ada salah saji moneter pada STOT, auditor dapat menguji saldo Piutang Usaha pada tanggal interim dengan sampel konfirmasi lebih kecil, fokus pada pengujian analitis substantif untuk kas, dan menerapkan prosedur standar untuk menilai kecukupan Cadangan Kerugian Piutang.`
+      },
+      'low-error': {
+        cr: `Sedang — Direvisi Naik`,
+        crNote: `Meski prosedur kontrol tampak ada, ditemukannya salah saji moneter menandakan celah operasi.`,
+        pdr: `Sedang (Medium)`,
+        pdrNote: `Bukti substantif saldo akhir (TDB) harus diperluas untuk menutup risiko.`,
+        conf: `Konfirmasi Positif (Sampel Menengah)`,
+        confNote: `Fokus pada saldo besar, akun berumur tua, dan transaksi terkait jenis error yang ditemukan.`,
+        timing: `Mendekati atau Tepat Tanggal Neraca`,
+        timingNote: `Perluas uji cutoff penjualan dan retur penjualan di sekitar tanggal tutup buku.`,
+        narrative: `Ditemukannya salah saji moneter dalam STOT (misal kesalahan harga atau cutoff) memaksa auditor merevisi asumsi awal. Konfirmasi positif dipilih untuk memastikan kebenaran saldo pelanggan, disertai pengujian tambahan atas nota kredit setelah tanggal neraca.`
+      },
+      'med-clean': {
+        cr: `Sedang (Moderate)`,
+        crNote: `Terdapat deviasi kontrol terbatas; pengendalian hanya dapat diandalkan sebagian.`,
+        pdr: `Sedang (Medium)`,
+        pdrNote: `Dibutuhkan keseimbangan bukti antara pengujian analitis dan konfirmasi.`,
+        conf: `Konfirmasi Positif Utama (Sampel Menengah)`,
+        confNote: `Konfirmasi negatif tidak disarankan jika risiko pengendalian tidak rendah.`,
+        timing: `Tepat Tanggal Neraca (31 Des)`,
+        timingNote: `Verifikasi detail tie-in aged trial balance dan uji cutoff menyeluruh.`,
+        narrative: `Dengan deviasi kontrol moderat, auditor tidak lagi melakukan konfirmasi pada tanggal interim melainkan langsung pada tanggal neraca menggunakan konfirmasi positif, serta memperketat rekonsiliasi saldo kas dan penelaahan retur akhir periode.`
+      },
+      'med-error': {
+        cr: `Tinggi / Maksimum`,
+        crNote: `Kombinasi deviasi kontrol dan error moneter mengeliminasi ketergantungan pada kontrol.`,
+        pdr: `Rendah (Low)`,
+        pdrNote: `Auditor harus memaksimalkan jaminan dari Tests of Details of Balances (TDB).`,
+        conf: `Konfirmasi Positif Diperluas (Sampel Besar)`,
+        confNote: `Kirim konfirmasi kedua dan lakukan prosedur alternatif (cek pelunasan setelah tanggal neraca).`,
+        timing: `Wajib Tanggal Neraca + Uji Cutoff Diperluas`,
+        timingNote: `Periksa 100% transaksi bernilai material di akhir & awal tahun.`,
+        narrative: `Temuan ganda pada TOC dan STOT berdampak signifikan: ukuran sampel konfirmasi positif diperbesar drastis pada tanggal neraca, pengujian Proof of Cash dan rekonsiliasi bank diperdalam untuk mencegah kecurangan kas, dan evaluasi Cadangan Kerugian Piutang dianalisis secara ketat per pelanggan.`
+      },
+      'high-clean': {
+        cr: `Maksimum (Maximum)`,
+        crNote: `Pengendalian lemah / terdapat defisiensi signifikan; kontrol tidak diandalkan.`,
+        pdr: `Rendah (Low)`,
+        pdrNote: `Seluruh jaminan audit harus bertumpu pada pengujian substantif & TDB.`,
+        conf: `Konfirmasi Positif Wajib (Sampel Besar)`,
+        confNote: `Dilarang menggunakan konfirmasi negatif; lakukan prosedur alternatif untuk setiap non-respon.`,
+        timing: `Wajib Tanggal Neraca (Year-End)`,
+        timingNote: `Uji detail tie-in menyeluruh dan cutoff penjualan serta retur penjualan diperluas.`,
+        narrative: `Walaupun sampel STOT kebetulan tidak menunjukkan error besar, pengendalian internal yang lemah membuat auditor tidak boleh mengandalkan kontrol (khususnya jika mengaudit ICFR). Konfirmasi positif bersampel besar pada tanggal neraca serta pengujian ekstensif atas kas dan penyisihan piutang wajib dilakukan.`
+      },
+      'high-error': {
+        cr: `Maksimum + Risiko Kecurangan`,
+        crNote: `Defisiensi material disertai salah saji aktual; implikasi opini ICFR tidak wajar (adverse) jika perusahaan publik.`,
+        pdr: `Sangat Rendah (Very Low)`,
+        pdrNote: `Dibutuhkan bukti substantif ekstensif dengan skeptisisme profesional tinggi.`,
+        conf: `Konfirmasi Positif Ekstensif + Prosedur Alternatif 100%`,
+        confNote: `Verifikasi fisik dokumen pengiriman & penerimaan kas susulan atas setiap saldo signifikan.`,
+        timing: `Wajib Tanggal Neraca + Pengujian Periode Sesudah Neraca`,
+        timingNote: `Uji seluruh transaksi besar, retur pasca-neraca, dan penghapusan piutang 100%.`,
+        narrative: `Skenario risiko tertinggi: auditor wajib memperluas konfirmasi positif ke hampir seluruh populasi bernilai signifikan, melaksanakan prosedur Proof of Cash penuh, mengaudit 100% penghapusan piutang dan memo kredit di sekitar akhir tahun, serta mengomunikasikan defisiensi material kepada komite audit.`
+      }
+    };
+
+    // =========================================================================
+    // STATE & INTERACTION HANDLERS (Hoisted function declarations)
+    // =========================================================================
+
+    let currentMatrixCycle = 'sales';
+    let currentObjKey = 'occurrence';
+
+    function selectTxClass(txKey) {
+      const data = TX_DATA[txKey];
+      if (!data) return;
+
+      const nodes = document.querySelectorAll('#tx-nodes-col .tx-node');
+      nodes.forEach(function (node) {
+        const key = node.getAttribute('data-tx');
+        if (txKey === 'all') {
+          node.classList.remove('is-selected', 'is-dimmed');
+        } else if (key === txKey) {
+          node.classList.add('is-selected');
+          node.classList.remove('is-dimmed');
+        } else {
+          node.classList.remove('is-selected');
+          node.classList.add('is-dimmed');
+        }
+      });
+
+      const accts = document.querySelectorAll('#acct-nodes-col .acct-node');
+      accts.forEach(function (acct) {
+        const key = acct.getAttribute('data-acct');
+        if (data.accts.indexOf(key) !== -1) {
+          acct.classList.add('is-highlighted');
+          acct.classList.remove('is-dimmed');
+        } else {
+          acct.classList.remove('is-highlighted');
+          acct.classList.add('is-dimmed');
+        }
+      });
+
+      const allWires = [`wire-sales-rev`, `wire-sales-ar`, `wire-rec-cash`, `wire-rec-ar`, `wire-ret-ar`, `wire-ret-rev`, `wire-wo-ar`, `wire-wo-all`, `wire-bd-all`];
+      allWires.forEach(function (wId) {
+        const wireEl = document.getElementById(wId);
+        if (!wireEl) return;
+        if (data.wires.indexOf(wId) !== -1) {
+          wireEl.setAttribute('opacity', '1');
+          wireEl.setAttribute('stroke-width', '3');
+        } else {
+          wireEl.setAttribute('opacity', '0.18');
+          wireEl.setAttribute('stroke-width', '1.5');
+        }
+      });
+
+      const badgeEl = document.getElementById('tx-insp-badge');
+      const titleEl = document.getElementById('tx-insp-title');
+      const descEl = document.getElementById('tx-insp-desc');
+      const journalEl = document.getElementById('tx-insp-journal');
+      const riskEl = document.getElementById('tx-insp-risk');
+
+      if (badgeEl) badgeEl.textContent = data.badge;
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (journalEl) {
+        journalEl.innerHTML = data.journals.map(function (j) {
+          return `<li>` + j + `</li>`;
+        }).join('');
+      }
+      if (riskEl) riskEl.textContent = data.risk;
+    }
+
+    function filterFunctions(groupKey) {
+      const filterBtns = document.querySelectorAll('[data-fn-filter]');
+      filterBtns.forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-fn-filter') === groupKey);
+      });
+
+      const fnCards = document.querySelectorAll('.fn-card');
+      let firstVisibleFn = null;
+      fnCards.forEach(function (card) {
+        const grp = card.getAttribute('data-group');
+        const match = groupKey === 'all' || grp === groupKey;
+        card.classList.toggle('is-filtered-out', !match);
+        if (match && firstVisibleFn === null) {
+          firstVisibleFn = Number(card.getAttribute('data-fn'));
+        }
+      });
+
+      if (firstVisibleFn !== null && groupKey !== 'all') {
+        selectFunction(firstVisibleFn);
+      }
+    }
+
+    function selectFunction(fnNum) {
+      const data = FN_DATA[fnNum];
+      if (!data) return;
+
+      const cards = document.querySelectorAll('.fn-card');
+      cards.forEach(function (c) {
+        c.classList.toggle('is-selected', Number(c.getAttribute('data-fn')) === fnNum);
+      });
+
+      const numEl = document.getElementById('fn-insp-num');
+      const clsEl = document.getElementById('fn-insp-class');
+      const titleEl = document.getElementById('fn-insp-title');
+      const descEl = document.getElementById('fn-insp-desc');
+      const docsEl = document.getElementById('fn-insp-docs');
+      const ctrlEl = document.getElementById('fn-insp-control');
+      const auditEl = document.getElementById('fn-insp-audit');
+
+      if (numEl) numEl.textContent = data.num;
+      if (clsEl) clsEl.textContent = data.cls;
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (docsEl) {
+        docsEl.innerHTML = data.docs.map(function (d) {
+          return `<li>` + d + `</li>`;
+        }).join('');
+      }
+      if (ctrlEl) ctrlEl.textContent = data.control;
+      if (auditEl) auditEl.textContent = data.audit;
+    }
+
+    function selectMethodStep(stepNum) {
+      const data = METHOD_STEPS[stepNum];
+      if (!data) return;
+
+      const btns = document.querySelectorAll('.step-btn');
+      btns.forEach(function (b) {
+        b.classList.toggle('is-active', Number(b.getAttribute('data-step')) === stepNum);
+      });
+
+      const titleEl = document.getElementById('method-detail-title');
+      const tagEl = document.getElementById('method-detail-tag');
+      const textEl = document.getElementById('method-detail-text');
+      const chipsEl = document.getElementById('method-detail-chips');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (tagEl) tagEl.textContent = data.tag;
+      if (textEl) textEl.textContent = data.text;
+      if (chipsEl) {
+        chipsEl.innerHTML = data.chips.map(function (c) {
+          return `<span class="tag tag-mono tag-neutral">` + c + `</span>`;
+        }).join('');
+      }
+    }
+
+    function switchMatrixCycle(cycleKey) {
+      currentMatrixCycle = cycleKey;
+      const btns = document.querySelectorAll('[data-cycle-matrix]');
+      btns.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-cycle-matrix') === cycleKey);
+      });
+      selectObjective(currentObjKey);
+    }
+
+    function selectObjective(objKey) {
+      currentObjKey = objKey;
+      const cycleMap = OBJECTIVES_DATA[currentMatrixCycle];
+      if (!cycleMap || !cycleMap[objKey]) return;
+      const data = cycleMap[objKey];
+
+      const objBtns = document.querySelectorAll('.obj-btn');
+      objBtns.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-obj') === objKey);
+      });
+
+      const labelEl = document.getElementById('obj-cycle-label');
+      const titleEl = document.getElementById('obj-title');
+      const meanEl = document.getElementById('obj-meaning');
+      const ctrlEl = document.getElementById('obj-control');
+      const tocEl = document.getElementById('obj-toc');
+      const stotEl = document.getElementById('obj-stot');
+      const riskEl = document.getElementById('obj-risk');
+
+      if (labelEl) labelEl.textContent = data.label;
+      if (titleEl) titleEl.textContent = data.title;
+      if (meanEl) meanEl.textContent = data.meaning;
+      if (ctrlEl) ctrlEl.textContent = data.control;
+      if (tocEl) tocEl.textContent = data.toc;
+      if (stotEl) stotEl.textContent = data.stot;
+      if (riskEl) riskEl.textContent = data.risk;
+    }
+
+    function selectDirection(dirKey) {
+      const data = DIRECTION_DATA[dirKey];
+      if (!data) return;
+
+      const btns = document.querySelectorAll('[data-dir]');
+      btns.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-dir') === dirKey);
+      });
+
+      const coRole = document.getElementById('stage-co-role');
+      const bolRole = document.getElementById('stage-bol-role');
+      const invRole = document.getElementById('stage-inv-role');
+      const jrRole = document.getElementById('stage-jr-role');
+      const headEl = document.getElementById('dir-headline');
+      const tagEl = document.getElementById('dir-risk-tag');
+      const expEl = document.getElementById('dir-explanation');
+
+      const stageBol = document.getElementById('stage-bol');
+      const stageJr = document.getElementById('stage-jr');
+      if (stageBol && stageJr) {
+        if (dirKey === 'vouching') {
+          stageJr.className = 'doc-stage is-start';
+          stageBol.className = 'doc-stage is-match';
+        } else {
+          stageBol.className = 'doc-stage is-start';
+          stageJr.className = 'doc-stage is-end';
+        }
+      }
+
+      if (coRole) coRole.textContent = data.coRole;
+      if (bolRole) bolRole.textContent = data.bolRole;
+      if (invRole) invRole.textContent = data.invRole;
+      if (jrRole) jrRole.textContent = data.jrRole;
+      if (headEl) headEl.textContent = data.headline;
+      if (tagEl) tagEl.textContent = data.tag;
+      if (expEl) expEl.textContent = data.explanation;
+    }
+
+    function selectThreeWay(twmKey) {
+      const data = THREE_WAY_DATA[twmKey];
+      if (!data) return;
+
+      const btns = document.querySelectorAll('.scenario-btn');
+      btns.forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-twm') === twmKey);
+      });
+
+      const tagEl = document.getElementById('twm-status-tag');
+      const tbody = document.getElementById('twm-table-body');
+      const actionEl = document.getElementById('twm-auditor-action');
+
+      if (tagEl) {
+        tagEl.textContent = data.status;
+        tagEl.className = `tag tag-mono ` + data.tagClass;
+      }
+      if (tbody) {
+        tbody.innerHTML = data.rows.map(function (r) {
+          return `<tr><td><strong>` + r.doc + `</strong></td><td style="font-family:var(--font-label);">` + r.ref + `</td><td style="font-family:var(--font-label);">` + r.qty + `</td><td>` + r.ctrl + `</td></tr>`;
+        }).join('');
+      }
+      if (actionEl) actionEl.textContent = data.action;
+    }
+
+    function updateTdbImpact() {
+      const tocEl = document.getElementById('select-toc-result');
+      const stotEl = document.getElementById('select-stot-result');
+      if (!tocEl || !stotEl) return;
+
+      const key = tocEl.value + `-` + stotEl.value;
+      const data = TDB_MATRIX[key];
+      if (!data) return;
+
+      const cr = document.getElementById('tdb-cr');
+      const crNote = document.getElementById('tdb-cr-note');
+      const pdr = document.getElementById('tdb-pdr');
+      const pdrNote = document.getElementById('tdb-pdr-note');
+      const conf = document.getElementById('tdb-conf');
+      const confNote = document.getElementById('tdb-conf-note');
+      const timing = document.getElementById('tdb-timing');
+      const timingNote = document.getElementById('tdb-timing-note');
+      const narrative = document.getElementById('tdb-narrative');
+
+      if (cr) cr.textContent = data.cr;
+      if (crNote) crNote.textContent = data.crNote;
+      if (pdr) pdr.textContent = data.pdr;
+      if (pdrNote) pdrNote.textContent = data.pdrNote;
+      if (conf) conf.textContent = data.conf;
+      if (confNote) confNote.textContent = data.confNote;
+      if (timing) timing.textContent = data.timing;
+      if (timingNote) timingNote.textContent = data.timingNote;
+      if (narrative) narrative.textContent = data.narrative;
+    }
+
+    // Initialize default interactive states on DOM ready
+    document.addEventListener('DOMContentLoaded', function () {
+      selectTxClass('sales');
+      selectFunction(1);
+      selectMethodStep(1);
+      selectObjective('occurrence');
+      selectDirection('vouching');
+      selectThreeWay('match');
+      updateTdbImpact();
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
